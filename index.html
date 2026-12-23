@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SNAPORA Admin — Dashboard Operasional Photobooth</title>
+  <meta name="description" content="Dashboard Admin terpisah untuk monitoring live cam WebRTC real-time, remote kontrol booth, kasir POS, antrean cetak, galeri, dan frame builder." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <div class="admin-shell">
+    <!-- Sidebar (becomes bottom bar on mobile) -->
+    <aside class="sidebar" aria-label="Navigasi Admin">
+      <div class="side-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+            <path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+            <circle cx="12" cy="12" r="3.5"/>
+          </svg>
+        </div>
+        <div>
+          <strong id="adminBrandName">SNAPORA</strong>
+          <small>Command Center</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="nav-item active" data-tab="monitor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <span>Live Monitor</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="pos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          <span>Kasir &amp; POS</span>
+          <em class="nav-badge hidden" id="pendingOrderBadge">0</em>
+        </button>
+        <button type="button" class="nav-item" data-tab="print">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Antrean Cetak</span>
+          <em class="nav-badge hidden" id="printQueueBadge">0</em>
+        </button>
+        <button type="button" class="nav-item" data-tab="gallery">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Galeri</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="frames">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Frame &amp; Promo</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <div class="hw-mini">
+          <div class="hw-mini-row"><span>Kertas Roll</span><strong id="sidePaperText">82%</strong></div>
+          <div class="meter-track"><div class="meter-fill" id="sidePaperBar" style="width:82%"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="content-wrap">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Live Monitor</h1>
+          <div class="status-chips">
+            <span class="chip-pill" id="clientOnlineChip">
+              <i class="dot"></i> <span id="clientOnlineText">Client Offline</span>
+            </span>
+            <span class="chip-pill cam" id="camFeedChip">
+              <i class="dot"></i> <span id="camFeedText">Cam Mati</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="room-box">
+            <span class="room-lbl">BOOTH ID</span>
+            <input type="text" id="adminBoothIdInput" value="SNAPORA01" maxlength="20" aria-label="Booth ID" />
+            <button type="button" class="btn btn-sm btn-secondary" id="applyBoothIdBtn">Hubungkan</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline" id="openPairModalBtn">Link Client</button>
+        </div>
+      </header>
+
+      <!-- Global Alert Banner for Incoming Order -->
+      <div id="incomingOrderBar" class="incoming-order-bar hidden" role="alert">
+        <div>
+          <strong>Pembayaran Baru Menunggu Verifikasi!</strong>
+          <span id="incomingOrderText">-</span>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-sm btn-emerald" id="quickApproveOrderBtn">Terima Bayar</button>
+          <button type="button" class="btn btn-sm btn-danger" id="quickRejectOrderBtn">Tolak</button>
+        </div>
+      </div>
+
+      <!-- Peer ID Warning -->
+      <div id="peerErrorBanner" class="peer-error-bar hidden" role="alert"></div>
+
+      <!-- Main Tab Area -->
+      <main class="main-area">
+
+        <!-- ==================== TAB 1: LIVE MONITOR ==================== -->
+        <section id="tab-monitor" class="tab-panel active">
+          <!-- KPI Row -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span>Omzet Hari Ini</span>
+              <strong id="kpiRevenue">Rp 0</strong>
+              <small id="kpiRevSub">0 transaksi lunas</small>
+            </div>
+            <div class="kpi-card">
+              <span>Total Sesi</span>
+              <strong id="kpiSessions">0</strong>
+              <small id="kpiStepSub">Client belum aktif</small>
+            </div>
+            <div class="kpi-card">
+              <span>Antrean Cetak</span>
+              <strong id="kpiQueue">0</strong>
+              <small id="kpiQueueSub">Printer standby</small>
+            </div>
+            <div class="kpi-card">
+              <span>Sisa Kertas Roll</span>
+              <strong id="kpiPaper">82 lbr</strong>
+              <small id="kpiPaperSub">Status: Aman</small>
+            </div>
+          </div>
+
+          <div class="monitor-grid">
+            <!-- Hero Live Video Card -->
+            <div class="panel live-video-panel">
+              <div class="panel-head">
+                <div class="row-gap">
+                  <span class="live-indicator" id="liveIndicatorBadge"><i class="dot"></i> STANDBY</span>
+                  <strong id="monitorDeviceName">Menunggu Client Booth...</strong>
+                </div>
+                <div class="row-gap">
+                  <span class="mono-pill" id="transportBadge">-</span>
+                  <button type="button" class="mini-icon-btn" id="toggleAdminMirrorBtn" title="Mirror">Mirror</button>
+                  <button type="button" class="mini-icon-btn" id="toggleAdminGridBtn" title="Grid">Grid</button>
+                  <button type="button" class="mini-icon-btn" id="snapshotBtn" title="Ambil Snapshot">Snap</button>
+                  <button type="button" class="mini-icon-btn" id="fullscreenCamBtn" title="Layar Penuh">Full</button>
+                </div>
+              </div>
+
+              <div class="video-stage" id="videoStage">
+                <video id="adminLiveVideo" autoplay playsinline muted class="hidden"></video>
+                <img id="bcLiveImg" alt="Live Stream Lokal" class="hidden" />
+                <div id="adminGridOverlay" class="grid-overlay hidden"></div>
+
+                <!-- Overlay HUD Info -->
+                <div class="video-hud-top hidden" id="videoHudTop">
+                  <span class="hud-tag" id="hudCamLabel">Webcam</span>
+                  <span class="hud-tag" id="hudResLabel">HD</span>
+                  <span class="hud-tag" id="hudFilterLabel">Original</span>
+                </div>
+
+                <!-- Empty / Waiting State -->
+                <div class="video-waiting" id="videoWaiting">
+                  <div class="radar-ring">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                  </div>
+                  <h3 id="waitingTitle">Menunggu Izin Kamera Client</h3>
+                  <p id="waitingDesc">Buka website <b>Client Booth</b> di tab atau perangkat lain dengan Booth ID <code id="waitingBoothCode">SNAPORA01</code>. Begitu client mengizinkan kamera, live cam langsung tampil di sini secara otomatis.</p>
+                  <button type="button" class="btn btn-sm btn-outline" id="requestStreamBtn">Minta Ulang Sinyal Kamera</button>
+                </div>
+              </div>
+
+              <!-- Live Client Step Progress Tracker -->
+              <div class="client-journey-bar" id="clientJourneyBar">
+                <span data-j="welcome">Welcome</span>
+                <span data-j="package">Paket</span>
+                <span data-j="payment">Bayar</span>
+                <span data-j="camera">Foto</span>
+                <span data-j="editor">Edit</span>
+                <span data-j="result">Cetak</span>
+              </div>
+
+              <!-- Real-time Shot Strip from Client -->
+              <div class="live-shots-strip">
+                <div class="strip-label">Jepretan Sesi Berjalan (<span id="liveShotCount">0/4</span>)</div>
+                <div class="live-shots-row" id="liveShotsRow">
+                  <div class="empty-shot">Belum ada foto</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Remote Control HUD -->
+            <div class="panel controls-panel">
+              <div class="panel-head">
+                <strong>Kontrol Jarak Jauh (Remote HUD)</strong>
+              </div>
+
+              <div class="remote-big-actions">
+                <button type="button" class="btn btn-primary full" id="remoteShutterBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                  Trigger Jepret Remote
+                </button>
+                <div class="two-btn-row">
+                  <button type="button" class="btn btn-outline" id="remotePauseBtn">Pause / Lock</button>
+                  <button type="button" class="btn btn-outline" id="remoteResetBtn">Reset Sesi</button>
+                </div>
+              </div>
+
+              <div class="ctrl-block">
+                <label for="remoteMsgInput">Kirim Pesan ke Layar Client</label>
+                <div class="row-input">
+                  <input type="text" id="remoteMsgInput" placeholder="Contoh: Senyum lebar & siap ya!" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="sendRemoteMsgBtn">Kirim</button>
+                </div>
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-msg="Siap-siap ya! 3.. 2.. 1..">Siap!</button>
+                  <button type="button" class="qchip" data-msg="Geser sedikit ke tengah frame ya!">Ke Tengah</button>
+                  <button type="button" class="qchip" data-msg="Pose keren banget! Lanjut pose berikutnya!">Bagus!</button>
+                  <button type="button" class="qchip" data-msg="Tunggu sebentar, operator mengecek printer.">Cek Printer</button>
+                </div>
+              </div>
+
+              <div class="ctrl-block">
+                <div class="row-between">
+                  <label for="ringBrightnessSlider">Ring Light Layar Client</label>
+                  <span class="mono-val" id="ringBrightnessVal">0%</span>
+                </div>
+                <input type="range" id="ringBrightnessSlider" min="0" max="100" value="0" />
+                <div class="color-dots" id="ringColorDots">
+                  <button type="button" class="cdot active" data-col="rgba(255,240,214,0.92)" style="background:#FFF0D6" title="Warm"></button>
+                  <button type="button" class="cdot" data-col="rgba(255,255,255,0.94)" style="background:#FFFFFF" title="Daylight"></button>
+                  <button type="button" class="cdot" data-col="rgba(255,192,224,0.9)" style="background:#FFC0E0" title="Pink Glow"></button>
+                  <button type="button" class="cdot" data-col="rgba(191,219,254,0.9)" style="background:#BFDBFE" title="Cool Blue"></button>
+                </div>
+              </div>
+
+              <div class="ctrl-block">
+                <label>Push Tema ke Client Booth</label>
+                <div class="theme-grid">
+                  <button type="button" class="theme-btn" data-theme="cream">Cream</button>
+                  <button type="button" class="theme-btn" data-theme="midnight">Midnight</button>
+                  <button type="button" class="theme-btn" data-theme="y2k">Y2K Pink</button>
+                  <button type="button" class="theme-btn" data-theme="matcha">Matcha</button>
+                </div>
+              </div>
+
+              <div class="ctrl-block">
+                <div class="row-between">
+                  <label>Statistik Pendapatan per Jam</label>
+                  <span class="mono-val">Hari Ini</span>
+                </div>
+                <canvas id="revenueChart" width="420" height="170"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: POS & ORDERS ==================== -->
+        <section id="tab-pos" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head wrap">
+              <div>
+                <h2>Kasir, POS &amp; Verifikasi Pembayaran</h2>
+                <small class="muted">Approve order QRIS/Tunai dari Client agar layar kamera otomatis terbuka.</small>
+              </div>
+              <div class="row-gap wrap">
+                <input type="text" id="orderSearchInput" class="search-input" placeholder="Cari ID / paket..." />
+                <select id="orderFilterSelect" class="select-input">
+                  <option value="ALL">Semua Status</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="APPROVED">Lunas</option>
+                  <option value="REJECTED">Ditolak</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-outline" id="exportCsvBtn">Export CSV</button>
+                <button type="button" class="btn btn-sm btn-primary" id="openWalkinModalBtn">+ Order Walk-in</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Waktu</th>
+                    <th>Paket &amp; Frame</th>
+                    <th>Metode</th>
+                    <th>Nominal</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: PRINT QUEUE ==================== -->
+        <section id="tab-print" class="tab-panel">
+          <div class="hw-grid">
+            <div class="hw-card">
+              <div class="row-between"><span>Kamera Client</span><strong id="hwCamState">Off</strong></div>
+              <small id="hwCamLabel">Menunggu izin perangkat client</small>
+            </div>
+            <div class="hw-card">
+              <div class="row-between"><span>Thermal Paper Roll</span><strong id="hwPaperCount">82 / 100</strong></div>
+              <div class="meter-track"><div class="meter-fill" id="hwPaperBar" style="width:82%"></div></div>
+              <button type="button" class="mini-icon-btn" id="reloadPaperBtn" style="margin-top:8px;">+ Reload 100 Lembar</button>
+            </div>
+            <div class="hw-card">
+              <div class="row-between"><span>Ribbon / Tinta</span><strong id="hwInkPct">91%</strong></div>
+              <div class="meter-track"><div class="meter-fill emerald" id="hwInkBar" style="width:91%"></div></div>
+              <small>DNP DS-RX1HS (Simulasi Ready)</small>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-head wrap">
+              <h2>Antrean Cetak Real-Time</h2>
+              <button type="button" class="btn btn-sm btn-outline" id="clearDonePrintsBtn">Bersihkan Selesai</button>
+            </div>
+            <div id="printQueueGrid" class="print-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: GALLERY ==================== -->
+        <section id="tab-gallery" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head wrap">
+              <div>
+                <h2>Galeri Hasil Sesi</h2>
+                <small class="muted">Semua photo strip yang selesai dari Client Booth muncul otomatis di sini.</small>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" id="clearGalleryBtn">Kosongkan Galeri</button>
+            </div>
+            <div id="galleryGrid" class="gallery-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: FRAME BUILDER & VOUCHER ==================== -->
+        <section id="tab-frames" class="tab-panel">
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-head"><h2>Custom Frame Builder</h2></div>
+              <form id="frameBuilderForm" class="stack-form">
+                <div class="field-row">
+                  <div class="form-field">
+                    <label for="fbName">Nama Frame</label>
+                    <input type="text" id="fbName" placeholder="Neon Jakarta" required maxlength="24" />
+                  </div>
+                  <div class="form-field">
+                    <label for="fbLayout">Layout</label>
+                    <select id="fbLayout">
+                      <option value="strip">Strip 2&times;6</option>
+                      <option value="grid">Grid 4&times;6</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field-row three">
+                  <div class="form-field"><label for="fbBg1">Warna 1</label><input type="color" id="fbBg1" value="#1E1B4B" /></div>
+                  <div class="form-field"><label for="fbBg2">Warna 2</label><input type="color" id="fbBg2" value="#4C1D95" /></div>
+                  <div class="form-field"><label for="fbText">Teks</label><input type="color" id="fbText" value="#FFFFFF" /></div>
+                </div>
+                <div class="form-field">
+                  <label for="fbFooter">Teks Footer Frame</label>
+                  <input type="text" id="fbFooter" value="SNAPORA NIGHT" maxlength="24" />
+                </div>
+                <div class="fb-preview-wrap">
+                  <div class="fb-preview" id="fbPreview">
+                    <div class="fb-slots" id="fbSlots"></div>
+                    <span id="fbPreviewFooter">SNAPORA NIGHT</span>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary full">Simpan &amp; Push Frame ke Client</button>
+              </form>
+
+              <div class="sub-list">
+                <h3>Daftar Frame Aktif</h3>
+                <div id="adminFramesList" class="frames-admin-list"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h2>Manajemen Kode Voucher</h2></div>
+              <form id="voucherForm" class="stack-form">
+                <div class="field-row">
+                  <div class="form-field">
+                    <label for="vcCode">Kode Promo</label>
+                    <input type="text" id="vcCode" placeholder="LIBURAN25" maxlength="16" required style="text-transform:uppercase" />
+                  </div>
+                  <div class="form-field">
+                    <label for="vcType">Tipe</label>
+                    <select id="vcType">
+                      <option value="percent">Persen (%)</option>
+                      <option value="flat">Nominal (Rp)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="vcValue">Nilai Diskon</label>
+                  <input type="number" id="vcValue" min="1" value="25" required />
+                </div>
+                <button type="submit" class="btn btn-secondary full">+ Tambah &amp; Sinkron ke Client</button>
+              </form>
+
+              <div class="sub-list">
+                <h3>Voucher Aktif</h3>
+                <div id="voucherList" class="voucher-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: SETTINGS ==================== -->
+        <section id="tab-settings" class="tab-panel">
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-head"><h2>Identitas &amp; Operasional Studio</h2></div>
+              <form id="studioSettingsForm" class="stack-form">
+                <div class="form-field">
+                  <label for="setStudioName">Nama Studio</label>
+                  <input type="text" id="setStudioName" value="SNAPORA" />
+                </div>
+                <div class="form-field">
+                  <label for="setStudioSub">Subjudul</label>
+                  <input type="text" id="setStudioSub" value="Self-Photo Studio" />
+                </div>
+                <div class="form-field">
+                  <label for="setMarquee">Teks Ticker Berjalan (Client)</label>
+                  <input type="text" id="setMarquee" value="CAPTURE YOUR MOMENT • SELF PHOTO STUDIO • LIVE SYNC READY • HD STRIP PRINT" />
+                </div>
+                <div class="form-field">
+                  <label for="setCountdown">Default Countdown (detik)</label>
+                  <select id="setCountdown">
+                    <option value="3">3 detik</option>
+                    <option value="5">5 detik</option>
+                    <option value="10">10 detik</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary full">Simpan &amp; Push ke Client</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h2>Harga &amp; Kuota Paket</h2></div>
+              <div id="packageEditorList" class="pkg-editor-list"></div>
+              <button type="button" class="btn btn-secondary full" id="pushPackagesBtn" style="margin-top:12px;">Sinkron Paket ke Client</button>
+              <div class="danger-zone">
+                <button type="button" class="btn btn-sm btn-outline" id="exportBackupBtn">Export JSON Backup</button>
+                <button type="button" class="btn btn-sm btn-danger" id="resetDemoBtn">Reset Data Demo</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Link Client / Pairing -->
+  <div id="pairModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Link Client Booth">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Hubungkan Perangkat Client</h3>
+        <button type="button" class="modal-close" data-close="pairModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Buka website <b>Client Booth</b> di tab baru, laptop lain, atau HP menggunakan Booth ID yang sama. Saat Client mengizinkan kamera, live cam langsung muncul di tab <b>Live Monitor</b>.</p>
+        <div class="form-field">
+          <label for="pairBoothIdDisplay">Booth ID Aktif</label>
+          <input type="text" id="pairBoothIdDisplay" readonly />
+        </div>
+        <div class="form-field">
+          <label for="clientUrlInput">URL Client Booth (Opsional untuk Copy Link)</label>
+          <input type="text" id="clientUrlInput" placeholder="https://client-booth.domain.com" />
+        </div>
+        <div class="pair-diag">
+          <div><span>Admin Peer ID:</span> <strong id="adminPeerIdText" class="mono">-</strong></div>
+          <div><span>Koneksi Aktif:</span> <strong id="adminTransportText">Standby</strong></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="pairModal">Tutup</button>
+        <button type="button" class="btn btn-primary" id="copyClientLinkBtn">Salin Link Client</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Walk-in Order -->
+  <div id="walkinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Order Walk-in">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Input Order Walk-in (Kasir)</h3>
+        <button type="button" class="modal-close" data-close="walkinModal">&times;</button>
+      </div>
+      <form id="walkinForm" class="modal-body">
+        <div class="form-field">
+          <label for="wiPkgSelect">Pilih Paket</label>
+          <select id="wiPkgSelect"></select>
+        </div>
+        <div class="form-field">
+          <label for="wiMethodSelect">Metode Pembayaran</label>
+          <select id="wiMethodSelect">
+            <option value="TUNAI">Tunai</option>
+            <option value="QRIS">QRIS</option>
+            <option value="DEBIT">Debit / EDC</option>
+          </select>
+        </div>
+        <div class="modal-foot" style="padding:12px 0 0; border-top:none;">
+          <button type="button" class="btn btn-outline" data-close="walkinModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Lunas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Lightbox Gallery -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Preview Strip">
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close" data-close="lightboxModal">&times;</button>
+      <img id="lightboxImg" alt="Preview Strip" />
+      <div class="lightbox-meta">
+        <strong id="lightboxTitle">-</strong>
+        <div class="row-gap">
+          <button type="button" class="btn btn-sm btn-primary" id="lightboxReprintBtn">Kirim ke Cetak</button>
+          <button type="button" class="btn btn-sm btn-outline" id="lightboxDownloadBtn">Unduh PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
